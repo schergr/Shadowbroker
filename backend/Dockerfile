@@ -1,5 +1,7 @@
 # ---- Stage 1: Compile privacy-core Rust library ----
-FROM --platform=$BUILDPLATFORM rust:1.100-slim-bookworm AS rust-builder
+# Build for the target platform: the resulting shared library is loaded by
+# Python in the final image, so a BUILDPLATFORM binary is not portable.
+FROM rust:1.100-slim-trixie AS rust-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -18,7 +20,7 @@ RUN cargo build --release --lib \
     && ls -la target/release/libprivacy_core.so
 
 # ---- Stage 2: Python backend ----
-FROM python:3.11-slim-bookworm
+FROM python:3.11-slim-trixie
 
 WORKDIR /app
 
